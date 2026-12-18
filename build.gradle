@@ -1,0 +1,85 @@
+plugins {
+    id 'idea'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.134'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = 'fb-lod-compat'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    parchment {
+        minecraftVersion = minecraft_version
+        mappingsVersion = parchment_version
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    // Only FramedBlocks' block entity and camo classes are used
+    modCompileOnly "maven.modrinth:framedblocks:${framedblocks_version}"
+
+    // Only DH's API package is used, which has no Minecraft types, so the jar needs no remapping. There is no dev
+    // run: DH (like much of the modpack) can't run in the dev environment, test in the CurseForge test profile.
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+
+    // Optional: framed blocks on JourneyMap's map get their camo's top color. Only JourneyMap's own classes are used.
+    compileOnly "maven.modrinth:journeymap:${journeymap_version}"
+
+    compileOnly 'org.jetbrains:annotations:26.0.1'
+}
+
+def replaceProperties = [
+        minecraft_version_range: minecraft_version_range,
+        forge_version_range: forge_version_range,
+        loader_version_range: loader_version_range,
+        framedblocks_version_range: framedblocks_version_range,
+        distanthorizons_version_range: distanthorizons_version_range,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_version: mod_version,
+        mod_authors: mod_authors
+]
+
+processResources {
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Ship the license inside the jar
+jar {
+    from("LICENSE")
+}

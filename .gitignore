@@ -1,0 +1,23 @@
+.gradle/
+build/
+out/
+run/
+run_server/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+.DS_Store
+
+# Game output if a run config points at the project root
+logs/
+crash-reports/
+
+# Local credentials (e.g. CurseForge / Modrinth tokens)
+local.properties
+*.env
